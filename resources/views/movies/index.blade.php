@@ -16,9 +16,10 @@
                     <p class="text-muted mb-0">Manage your movie collection</p>
                 </div>
 
+                @auth
                 <a href="{{ route('movies.create') }}" class="btn btn-primary">
-                    + Add New Movie
-                </a>
+                    + Add New Movie</a>
+                @endauth
             </div>
 
             <hr>
@@ -121,7 +122,10 @@
                             <th>Genre</th>
                             <th>Rating</th>
                             <th>Year</th>
+                            
+                            @auth
                             <th>Action</th>
+                            @endauth
                         </tr>
                     </thead>
 
@@ -153,9 +157,11 @@
                                     @else
                                         <span class="badge bg-secondary">Classic</span>
                                     @endif
+                                
                                 </td>
-
+                                    @auth
                                 <td>
+                                
                                     <div class="d-flex gap-1">
                                         <a href="{{ route('movies.edit', $movie) }}"
                                            class="btn btn-warning btn-sm">
@@ -174,6 +180,7 @@
                                         </form>
                                     </div>
                                 </td>
+                                @endauth
                             </tr>
 
                         @empty
