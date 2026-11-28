@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Http\Request;
 use App\Models\Movie;
 use App\Models\Genre;
@@ -72,16 +73,15 @@ public function index(Request $request)
      */
     public function create()
 {
+    Gate::authorize('create', Movie::class);
     $genres = Genre::all();
-
     return view('movies.create', compact('genres'));
 }
 
-    /**
-     * Store a newly created resource in storage.
-     */
+    
     public function store(Request $request)
 {
+    Gate::authorize('create', Movie::class);
     $validated = $request->validate([
         'title' => 'required|string|max:100',
         'genre_id' => 'required|exists:genres,id',
@@ -89,13 +89,9 @@ public function index(Request $request)
         'year' => 'required|integer|min:1900|max:2030',
     ]);
 
-    $movie = Movie::create($validated);
+    Movie::create($validated);
 
-    Log::info('Movie saved', [
-        'id' => $movie->id,
-    ]);
-
-    return redirect()->route('movies.index');
+    return redirect()->route('movies.index')->with('success', 'Movie added successfully.');
 }
 
     /**
@@ -111,15 +107,15 @@ public function index(Request $request)
     
     public function edit(Movie $movie)
     {
+        Gate::authorize('update', $movie);
         $genres = Genre::all();
         return view('movies.edit', compact('movie', 'genres'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
+    
     public function update(Request $request, Movie $movie)
     {
+        Gate::authorize('update', $movie);
         $validated = $request->validate([
         'title' => 'required|string|max:100',
         'genre_id' => 'required|exists:genres,id',
@@ -129,22 +125,26 @@ public function index(Request $request)
 
     $movie->update($validated);
 
-    return redirect()->route('movies.index')
-    ->with('success', 'Movie updated successfully!');
+    Log::info('Movie saved', [
+        'id' => $movie->id,
+        'genre_id' => $movie->genre_id,
+    ]);
+
+    return redirect()->route('movies.index');
+    
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
+    
     public function destroy(Movie $movie)
     {
-        $movie->delete();
 
+        Gate::authorize('delete', $movie);
         abort_if($movie->genre->movies()->count() === 1, 403);
 
-        return redirect()
-        ->route('movies.index')
-        ->with('success', 'Movie deleted successfully');
+        $movie->delete();
+
+        return redirect()->route('movies.index');
+    
     }
 
     /**

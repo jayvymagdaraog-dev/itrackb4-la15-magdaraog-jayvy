@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('title', 'Movie List')
@@ -14,12 +13,16 @@
                 <div>
                     <h2 class="fw-bold mb-1">Movie List</h2>
                     <p class="text-muted mb-0">Manage your movie collection</p>
+
+                    @cannot('create', App\Models\Movie::class)
+                        <p class="text-muted small mb-0">You are viewing this list in read-only mode.</p>
+                    @endcannot
                 </div>
 
-                @auth
+                @can('create', App\Models\Movie::class)
                 <a href="{{ route('movies.create') }}" class="btn btn-primary">
                     + Add New Movie</a>
-                @endauth
+                @endcan
             </div>
 
             <hr>
@@ -122,10 +125,10 @@
                             <th>Genre</th>
                             <th>Rating</th>
                             <th>Year</th>
-                            
-                            @auth
+
+                            @can('create', App\Models\Movie::class)
                             <th>Action</th>
-                            @endauth
+                            @endcan
                         </tr>
                     </thead>
 
@@ -157,17 +160,17 @@
                                     @else
                                         <span class="badge bg-secondary">Classic</span>
                                     @endif
-                                
                                 </td>
-                                    @auth
+
+                                @can('update', $movie)
                                 <td>
-                                
                                     <div class="d-flex gap-1">
                                         <a href="{{ route('movies.edit', $movie) }}"
                                            class="btn btn-warning btn-sm">
                                             Edit
                                         </a>
 
+                                        @can('delete', $movie)
                                         <form action="{{ route('movies.destroy', $movie) }}"
                                               method="POST"
                                               onsubmit="return confirm('Delete this record?')">
@@ -178,9 +181,10 @@
                                                 Delete
                                             </button>
                                         </form>
+                                        @endcan
                                     </div>
                                 </td>
-                                @endauth
+                                @endcan
                             </tr>
 
                         @empty

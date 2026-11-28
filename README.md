@@ -1,31 +1,25 @@
-LA14
+#LA15
 
-F1
-Authentication and authorisation are not the same. In one sentence each: what did this lesson give you, and what is still missing next meeting?
+1.Your project answered one question last week and a second one this week. Name both questions, say which one your policy answers, and point at the file that answers the other.
 
-This lesson gave my movie list authentication, so the app now knows who is signed in through register, login and logout. What is still missing is authorisation, because any signed-in user can still add, edit or delete every movie, and roles come next meeting.
+Last week answered "Who are you?" using login and the auth middleware in routes/web.php. This week answers "What may you do?" using app/Policies/MoviePolicy.php, which lets only admins add, edit and delete movies.
 
-F2
-Why does a successful login call session()->regenerate()? What goes wrong if you skip it?
+2.role is not in your User model's $fillable, and yet you set it and saved it in Tinker. Explain why both of those are true, and say what $fillable is actually guarding you against.
 
-Logging in calls session()->regenerate() to give me a brand-new session id. If I skip it, someone who already knew my old session id could use it to act as me after I log in. This attack is called session fixation.
+$fillable only blocks mass assignment from forms, like User::create($request->all()). In Tinker I set $u->role directly and saved it, so $fillable doesn't stop it. It protects my register form from someone sending role=admin.
 
-F3
-Why does a failed login use the same message for a wrong password and an unknown email?
+3.A signed-in non-admin typing your create address gets a 403. A guest typing the same address gets your login page. Say which layer produced each response, and why the two are deliberately different.
 
-My login shows the same message, "The provided credentials do not match our records," for a wrong password and for an unknown email. If the messages were different, a stranger could find out which emails are registered in my movie list. The message tells the user enough without helping a stranger.
+A logged-in non-admin passes the auth middleware but MoviePolicy says no, so they get a 403. A guest is stopped by the auth middleware first and sent to the login page. The guest needs to log in, while the non-admin is already logged in but not allowed.
 
-F4
-Why do index and show stay public while create/edit/update/destroy use auth?
+4.Your list and detail pages are still open to everybody, and your policy says so. Explain why that is a decision and not something you forgot.
 
-Index and show only let people view the movie list and a movie's details, which changes nothing, so guests can still browse. Create, store, edit, update and destroy change my movie records, so only those five routes need auth.
+viewAny() and view() return true on purpose because anyone should be able to browse my movie list and details. Only adding, editing and deleting is for the admin.
 
-F5
-You hid Add (and actions) for guests. Why is that not enough to secure those actions? What actually stops a stranger?
+5.The same rule is read by your controller and by your list page. What would go wrong if you had written that role check in both places by hand instead of in a policy?
 
-Hiding the Add, Edit and Delete buttons only makes the page look cleaner, because a guest can still type /movies/create in the address bar. What actually stops a stranger is the auth middleware on those five routes, which sends them to the login page instead.
+MovieController and movies/index.blade.php both read the same MoviePolicy. If I wrote the role check in both places, I might update one and forget the other, so the button and the real permission wouldn't match.
 
-F6
-In screenshot 20 the route name was wrong. Why does auth middleware care that the route is named exactly login?
+6.What does SESSION_LIFETIME count, what does it not count, and why was there no warning before you found yourself logged out?
 
-When the auth middleware stops a guest, Laravel redirects them to the route named exactly login. In screenshot 20 I renamed it to signin, so Laravel could not find it and showed "Route [login] not defined" instead of the login page.
+SESSION_LIFETIME counts idle minutes, not total time since login. There was no warning because the server only checks the session on my next request, then sends me to the login page.
